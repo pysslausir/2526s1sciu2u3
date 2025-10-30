@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科學知識挑戰 - 互動溫習遊戲</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', 'Microsoft JhengHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        h1 {
+            color: #2575fc;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            color: #6a11cb;
+            font-size: 1.2rem;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .score-value {
+            font-size: 1.8rem;
+            margin-top: 5px;
+        }
+        
+        .question-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #2575fc;
+        }
+        
+        .question-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #2575fc;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-3px);
+        }
+        
+        .option.selected {
+            background-color: #2575fc;
+            color: white;
+            border-color: #2575fc;
+        }
+        
+        .option.correct {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        
+        .option.incorrect {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .category-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .category-btn {
+            background-color: white;
+            color: #2575fc;
+            border: 2px solid #2575fc;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+        
+        .game-complete {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+        
+        .trophy {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: gold;
+        }
+        
+        @media (max-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>科學知識挑戰</h1>
+            <p class="subtitle">水循環與生物分類互動溫習遊戲</p>
+        </header>
+        
+        <div class="category-selector">
+            <div class="category-btn active" data-category="all">全部主題</div>
+            <div class="category-btn" data-category="water">水循環</div>
+            <div class="category-btn" data-category="biology">生物分類</div>
+        </div>
+        
+        <div class="game-area">
+            <div class="score-board">
+                <div class="score-item">
+                    <div>得分</div>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                <div class="score-item">
+                    <div>題目</div>
+                    <div class="score-value" id="question-count">1/10</div>
+                </div>
+                <div class="score-item">
+                    <div>正確率</div>
+                    <div class="score-value" id="accuracy">0%</div>
+                </div>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-title" id="question-text">問題載入中...</div>
+                <div class="options-container" id="options-container">
+                    <!-- 選項將由JavaScript動態生成 -->
+                </div>
+                <div class="feedback" id="feedback"></div>
+                <div class="controls">
+                    <button id="submit-btn" disabled>提交答案</button>
+                    <button id="next-btn" style="display: none;">下一題</button>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+        
+        <div class="game-complete" id="game-complete">
+            <div class="trophy">🏆</div>
+            <h2>恭喜完成挑戰！</h2>
+            <p>你的最終得分: <span id="final-score">0</span></p>
+            <p>正確率: <span id="final-accuracy">0%</span></p>
+            <button id="restart-btn">再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 題庫數據
+        const questions = [
+            // 水循環相關題目
+            {
+                category: "water",
+                question: "水的三態變化中，哪個過程需要吸收能量？",
+                options: ["凝固", "凝結", "熔化", "凝固和凝結"],
+                correctAnswer: 2,
+                explanation: "熔化是固體轉變成液體的過程，需要吸收能量。"
+            },
+            {
+                category: "water",
+                question: "水循環中，水從液體變成氣體的過程稱為？",
+                options: ["凝結", "蒸發", "凝固", "降水"],
+                correctAnswer: 1,
+                explanation: "蒸發是水從液體變成氣體的過程，可以在任何溫度下發生。"
+            },
+            {
+                category: "water",
+                question: "以下哪個因素會增加水的蒸發速率？",
+                options: ["溫度降低", "濕度增加", "空氣流通", "暴露面積減少"],
+                correctAnswer: 2,
+                explanation: "空氣流通會帶走水表面的水汽，從而增加蒸發速率。"
+            },
+            {
+                category: "water",
+                question: "哪種淨水方法可以除去水中的可溶雜質和微生物？",
+                options: ["沉積法", "過濾法", "蒸餾法", "加氯消毒法"],
+                correctAnswer: 2,
+                explanation: "蒸餾法通過沸騰和凝結過程，可以除去水中的可溶雜質和微生物。"
+            },
+            {
+                category: "water",
+                question: "水的沸點是多少？",
+                options: ["0°C", "50°C", "100°C", "150°C"],
+                correctAnswer: 2,
+                explanation: "在標準大氣壓下，水的沸點是100°C。"
+            },
+            
+            // 生物分類相關題目
+            {
+                category: "biology",
+                question: "以下哪個不是生物的重要功能？",
+                options: ["營養", "呼吸作用", "運動", "顏色變化"],
+                correctAnswer: 3,
+                explanation: "顏色變化不是生物的基本生命功能，而是某些生物的適應特徵。"
+            },
+            {
+                category: "biology",
+                question: "哪類動物具有乳腺，能分泌乳汁哺育幼兒？",
+                options: ["鳥類", "爬行類", "哺乳類", "兩棲類"],
+                correctAnswer: 2,
+                explanation: "哺乳類動物具有乳腺，能分泌乳汁哺育幼兒。"
+            },
+            {
+                category: "biology",
+                question: "以下哪種植物屬於無花植物？",
+                options: ["玫瑰", "松樹", "菊花", "百合"],
+                correctAnswer: 1,
+                explanation: "松樹屬於無花植物，它不會開花，但會產生毬果。"
+            },
+            {
+                category: "biology",
+                question: "哪類脊椎動物的體溫不會隨環境溫度改變？",
+                options: ["魚類", "兩棲類", "爬行類", "鳥類"],
+                correctAnswer: 3,
+                explanation: "鳥類和哺乳類是溫血動物，體溫不會隨環境溫度改變。"
+            },
+            {
+                category: "biology",
+                question: "生物多樣性對生態系有什麼重要性？",
+                options: ["增加競爭", "維持可持續發展", "減少資源", "限制生長"],
+                correctAnswer: 1,
+                explanation: "生物多樣性對維持生態系的可持續發展十分重要。"
+            }
+        ];
+
+        // 遊戲狀態變量
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let selectedCategory = "all";
+        let filteredQuestions = [];
+        let userAnswers = [];
+
+        // DOM元素
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const feedback = document.getElementById('feedback');
+        const scoreElement = document.getElementById('score');
+        const questionCountElement = document.getElementById('question-count');
+        const accuracyElement = document.getElementById('accuracy');
+        const progressElement = document.getElementById('progress');
+        const gameCompleteElement = document.getElementById('game-complete');
+        const finalScoreElement = document.getElementById('final-score');
+        const finalAccuracyElement = document.getElementById('final-accuracy');
+        const restartBtn = document.getElementById('restart-btn');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+
+        // 初始化遊戲
+        function initGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            userAnswers = [];
+            
+            // 根據選擇的類別過濾問題
+            filterQuestions();
+            
+            updateScoreboard();
+            showQuestion();
+            
+            // 隱藏遊戲完成畫面
+            gameCompleteElement.style.display = 'none';
+        }
+
+        // 根據類別過濾問題
+        function filterQuestions() {
+            if (selectedCategory === "all") {
+                filteredQuestions = [...questions];
+            } else {
+                filteredQuestions = questions.filter(q => q.category === selectedCategory);
+            }
+            
+            // 隨機排序問題
+            filteredQuestions = shuffleArray(filteredQuestions);
+            
+            // 限制問題數量為10題
+            if (filteredQuestions.length > 10) {
+                filteredQuestions = filteredQuestions.slice(0, 10);
+            }
+        }
+
+        // 隨機排序數組
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // 顯示當前問題
+        function showQuestion() {
+            if (currentQuestionIndex >= filteredQuestions.length) {
+                endGame();
+                return;
+            }
+            
+            const question = filteredQuestions[currentQuestionIndex];
+            questionText.textContent = question.question;
+            
+            // 清空選項容器
+            optionsContainer.innerHTML = '';
+            
+            // 添加選項
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                optionElement.addEventListener('click', selectOption);
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 重置按鈕狀態
+            submitBtn.disabled = true;
+            submitBtn.style.display = 'block';
+            nextBtn.style.display = 'none';
+            feedback.style.display = 'none';
+            
+            // 更新進度條
+            const progress = ((currentQuestionIndex) / filteredQuestions.length) * 100;
+            progressElement.style.width = `${progress}%`;
+            
+            // 更新題目計數
+            questionCountElement.textContent = `${currentQuestionIndex + 1}/${filteredQuestions.length}`;
+        }
+
+        // 選擇選項
+        function selectOption(e) {
+            // 移除所有選項的選中狀態
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // 為當前選中的選項添加選中狀態
+            e.target.classList.add('selected');
+            
+            // 啟用提交按鈕
+            submitBtn.disabled = false;
+        }
+
+        // 提交答案
+        function submitAnswer() {
+            const selectedOption = document.querySelector('.option.selected');
+            if (!selectedOption) return;
+            
+            const selectedIndex = parseInt(selectedOption.dataset.index);
+            const question = filteredQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correctAnswer;
+            
+            // 記錄用戶答案
+            userAnswers.push({
+                question: question.question,
+                userAnswer: question.options[selectedIndex],
+                correctAnswer: question.options[question.correctAnswer],
+                isCorrect: isCorrect
+            });
+            
+            // 顯示正確/錯誤答案
+            document.querySelectorAll('.option').forEach((opt, index) => {
+                if (index === question.correctAnswer) {
+                    opt.classList.add('correct');
+                } else if (index === selectedIndex && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+                opt.style.pointerEvents = 'none';
+            });
+            
+            // 更新分數
+            if (isCorrect) {
+                score += 10;
+                correctAnswers++;
+                feedback.textContent = "正確！" + question.explanation;
+                feedback.className = "feedback correct";
+            } else {
+                feedback.textContent = "錯誤！正確答案是: " + question.options[question.correctAnswer] + ". " + question.explanation;
+                feedback.className = "feedback incorrect";
+            }
+            
+            feedback.style.display = 'block';
+            
+            // 更新分數板
+            updateScoreboard();
+            
+            // 切換按鈕
+            submitBtn.style.display = 'none';
+            nextBtn.style.display = 'block';
+        }
+
+        // 更新分數板
+        function updateScoreboard() {
+            scoreElement.textContent = score;
+            const accuracy = filteredQuestions.length > 0 ? Math.round((correctAnswers / (currentQuestionIndex + 1)) * 100) : 0;
+            accuracyElement.textContent = `${accuracy}%`;
+        }
+
+        // 下一題
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        // 結束遊戲
+        function endGame() {
+            gameCompleteElement.style.display = 'block';
+            finalScoreElement.textContent = score;
+            const finalAccuracy = Math.round((correctAnswers / filteredQuestions.length) * 100);
+            finalAccuracyElement.textContent = `${finalAccuracy}%`;
+            
+            // 更新進度條為100%
+            progressElement.style.width = '100%';
+        }
+
+        // 類別選擇
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedCategory = this.dataset.category;
+                initGame();
+            });
+        });
+
+        // 事件監聽
+        submitBtn.addEventListener('click', submitAnswer);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', initGame);
+
+        // 初始化遊戲
+        initGame();
+    </script>
+</body>
+</html>
